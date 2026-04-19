@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lumina Dental — Premium Dental Care</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--cb:#0ea5e9;--ct:#0d9488;--cs:#f0f9ff;--cw:#ffffff;--cx:#0f172a;--cm:#64748b;--cc:rgba(255,255,255,.72);--cg:rgba(255,255,255,.55);--ss:0 8px 32px rgba(14,165,233,.12);--sc:0 20px 60px rgba(12,74,110,.1)}
+.dark{--cs:#0a0f1e;--cw:#111827;--cx:#f1f5f9;--cm:#94a3b8;--cc:rgba(17,24,39,.8);--cg:rgba(10,15,30,.7);--sc:0 20px 60px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-family:'DM Sans',sans-serif;color:var(--cx);background:var(--cs);transition:background .4s,color .4s}
+body{overflow-x:hidden}
+
+/* PRELOADER */
+#preloader{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transition:opacity .8s,visibility .8s}
+.dark #preloader{background:#0a0f1e}
+#preloader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#pl-canvas{width:200px;height:200px}
+.pl-bar{width:180px;height:3px;background:rgba(14,165,233,.15);border-radius:99px;overflow:hidden}
+.pl-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#0d9488,#6366f1);transition:width .05s linear}
+.pl-txt{font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--cm)}
+
+/* CURSOR */
+#cur,#cur-dot{position:fixed;border-radius:50%;pointer-events:none;z-index:9998}
+#cur{width:40px;height:40px;border:1.5px solid var(--cb);opacity:.55;transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .25s}
+#cur-dot{width:5px;height:5px;background:var(--cb);transform:translate(-50%,-50%)}
+#cur.hov{width:62px;height:62px;opacity:.18;background:rgba(14,165,233,.08)}
+
+/* SCROLL BAR */
+#spb{position:fixed;top:0;left:0;height:2.5px;z-index:9997;background:linear-gradient(90deg,#0ea5e9,#0d9488,#6366f1);width:0;transition:width .06s linear}
+
+/* NAVBAR */
+#nb{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.5rem 2rem;transition:all .4s cubic-bezier(.4,0,.2,1)}
+#nb.sc{background:var(--cg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(14,165,233,.12);padding:.9rem 2rem;box-shadow:var(--ss)}
+.nl{position:relative}
+.nl::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:linear-gradient(90deg,#0ea5e9,#0d9488);border-radius:99px;transition:width .3s}
+.nl:hover::after{width:100%}
+
+/* THREE.JS CANVASES */
+#hc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#wc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
+#svc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.45}
+
+/* HERO */
+.hsec{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:linear-gradient(160deg,#e0f2fe 0%,#f0f9ff 40%,#ccfbf1 100%)}
+.dark .hsec{background:linear-gradient(160deg,#060d1f,#0a0f1e 40%,#071a17)}
+
+/* GRAD BG */
+.gbg{background:linear-gradient(135deg,#e0f2fe,#f0f9ff,#ccfbf1,#e0f2fe);background-size:400% 400%;animation:gsh 14s ease infinite}
+.dark .gbg{background:linear-gradient(135deg,#0a0f1e,#060d1f,#071a17,#0a0f1e);background-size:400% 400%}
+@keyframes gsh{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* BLOBS */
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;pointer-events:none;animation:bd 10s ease-in-out infinite}
+.b1{width:580px;height:580px;background:radial-gradient(#bae6fd,#7dd3fc);top:-140px;right:-140px}
+.b2{width:380px;height:380px;background:radial-gradient(#99f6e4,#5eead4);bottom:-70px;left:-70px;animation-delay:-4s}
+.b3{width:260px;height:260px;background:radial-gradient(#e0e7ff,#c7d2fe);top:45%;left:38%;animation-delay:-7s}
+.dark .blob{opacity:.1}
+@keyframes bd{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(35px,-22px) scale(1.06)}66%{transform:translate(-22px,16px) scale(.94)}}
+
+/* GLASS */
+.gc{background:var(--cg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.5);box-shadow:var(--sc)}
+.dark .gc{border-color:rgba(255,255,255,.07)}
+
+/* 3D TILT */
+.tc{transform-style:preserve-3d;perspective:800px;transition:box-shadow .4s;cursor:pointer;background:var(--cc);border:1px solid rgba(14,165,233,.12);box-shadow:var(--sc)}
+.tc:hover{box-shadow:0 40px 100px rgba(14,165,233,.22)}
+.tsh{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.16),transparent 60%);opacity:0;transition:opacity .3s}
+.tc:hover .tsh{opacity:1}
+.ci{transition:transform .35s cubic-bezier(.34,1.56,.64,1);display:inline-block}
+.tc:hover .ci{transform:translateZ(18px) scale(1.28) rotate(6deg)}
+
+/* GRAD TEXT */
+.gt{background:linear-gradient(135deg,#0ea5e9 0%,#0d9488 50%,#6366f1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* BUTTONS */
+.bp{position:relative;overflow:hidden;background:linear-gradient(135deg,#0ea5e9,#0d9488);color:#fff;font-weight:600;letter-spacing:.02em;transition:transform .3s,box-shadow .3s;box-shadow:0 8px 30px rgba(14,165,233,.35)}
+.bp::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#38bdf8,#2dd4bf);opacity:0;transition:opacity .3s}
+.bp:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 50px rgba(14,165,233,.55)}
+.bp:hover::before{opacity:1}
+.bp span{position:relative;z-index:1}
+.bo{border:2px solid rgba(14,165,233,.6);color:var(--cb);transition:all .3s;font-weight:600;position:relative;overflow:hidden}
+.bo::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#0ea5e9,#0d9488);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.bo:hover{color:#fff;border-color:transparent}
+.bo:hover::before{transform:scaleX(1)}
+.bo span{position:relative;z-index:1}
+
+/* REVEALS */
+.rv{opacity:0;transform:translateY(45px)}
+.rv.vis{animation:ru .85s cubic-bezier(.34,1.2,.64,1) forwards}
+@keyframes ru{to{opacity:1;transform:translateY(0)}}
+.rl{opacity:0;transform:translateX(-55px)}
+.rl.vis{animation:rxl .9s cubic-bezier(.34,1.2,.64,1) forwards}
+@keyframes rxl{to{opacity:1;transform:translateX(0)}}
+.rr{opacity:0;transform:translateX(55px)}
+.rr.vis{animation:rxr .9s cubic-bezier(.34,1.2,.64,1) forwards}
+@keyframes rxr{to{opacity:1;transform:translateX(0)}}
+.s1{animation-delay:.08s}.s2{animation-delay:.16s}.s3{animation-delay:.24s}
+.s4{animation-delay:.32s}.s5{animation-delay:.4s}.s6{animation-delay:.48s}
+
+/* FLOATS */
+.fa{animation:fl 7s ease-in-out infinite}
+.fb{animation:fl 5s ease-in-out infinite;animation-delay:-2s}
+.fc{animation:fl 9s ease-in-out infinite;animation-delay:-4s}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(1.5deg)}}
+
+/* FORM */
+.fi{background:var(--cg);backdrop-filter:blur(12px);border:1.5px solid rgba(14,165,233,.18);color:var(--cx);transition:border-color .3s,box-shadow .3s,transform .2s;outline:none}
+.fi:focus{border-color:#0ea5e9;box-shadow:0 0 0 4px rgba(14,165,233,.12);transform:translateY(-1px)}
+.fi::placeholder{color:var(--cm)}
+
+/* SKILL BAR */
+.sb{height:4px;background:rgba(14,165,233,.12);border-radius:99px;overflow:hidden}
+.sf{height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#0d9488);width:0;transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+
+/* TOGGLE */
+.tgl{width:52px;height:28px;border-radius:99px;position:relative;cursor:pointer;background:linear-gradient(135deg,#0ea5e9,#0d9488);box-shadow:inset 0 2px 6px rgba(0,0,0,.2)}
+.tth{position:absolute;top:4px;left:4px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 2px 8px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:.65rem}
+.dark .tth{transform:translateX(24px)}
+
+/* MOBILE MENU */
+#mm{position:fixed;inset:0;z-index:90;background:var(--cg);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#mm.op{opacity:1;pointer-events:all}
+
+/* WHY CARD */
+.wc2{background:var(--cc);border:1px solid rgba(14,165,233,.1);border-radius:24px;padding:1.8rem;transition:transform .4s cubic-bezier(.34,1.3,.64,1),box-shadow .4s,border-color .3s;position:relative;overflow:hidden}
+.wc2::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#0ea5e9,#0d9488,#6366f1);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.wc2:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 30px 80px rgba(14,165,233,.18);border-color:rgba(14,165,233,.3)}
+.wc2:hover::before{transform:scaleX(1)}
+.wi{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.2rem;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.wc2:hover .wi{transform:rotate(-8deg) scale(1.12) translateY(-4px)}
+
+/* CONIC RING */
+.cr{width:160px;height:160px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center}
+.cr::before{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,#0ea5e9,#0d9488,#6366f1,#0ea5e9);animation:rr2 3s linear infinite;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0)}
+@keyframes rr2{to{transform:rotate(360deg)}}
+.cr::after{content:'';position:absolute;inset:4px;border-radius:50%;background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(13,148,136,.08))}
+
+/* HERO 3D */
+.h3s{perspective:1200px;display:flex;align-items:center;justify-content:center;position:relative;height:540px}
+.h3w{transform-style:preserve-3d;animation:h3f 8s ease-in-out infinite}
+@keyframes h3f{0%,100%{transform:rotateY(-12deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(-8deg) rotateX(3deg) translateY(-20px)}}
+.hcm{width:295px;height:375px;background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(224,242,254,.85));border-radius:28px;border:1px solid rgba(14,165,233,.22);box-shadow:0 40px 100px rgba(14,165,233,.18),0 0 0 1px rgba(255,255,255,.6) inset;backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;transform-style:preserve-3d;position:relative;overflow:hidden}
+.dark .hcm{background:linear-gradient(160deg,rgba(17,24,39,.9),rgba(7,26,23,.85));border-color:rgba(14,165,233,.18)}
+.hcm::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(14,165,233,.1),transparent 60%),radial-gradient(circle at 80% 80%,rgba(13,148,136,.08),transparent 50%)}
+.hsh{position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.14) 0%,transparent 50%,rgba(255,255,255,.04) 100%);pointer-events:none}
+.mc{position:absolute;background:var(--cg);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:.7rem 1rem;font-size:.78rem;box-shadow:0 10px 40px rgba(14,165,233,.1);white-space:nowrap}
+.dark .mc{border-color:rgba(255,255,255,.1)}
+
+/* RIPPLE */
+.rb{position:relative;overflow:hidden}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.32);transform:scale(0);animation:rpa .65s linear;pointer-events:none}
+@keyframes rpa{to{transform:scale(4);opacity:0}}
+
+/* TESTIMONIAL */
+.tt{display:flex;transition:transform .65s cubic-bezier(.4,0,.2,1)}
+.ts{min-width:100%}
+
+/* MISC */
+.str{background-image:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(14,165,233,.02) 40px,rgba(14,165,233,.02) 41px)}
+.bld::after{content:'';display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;margin-left:8px;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{background:linear-gradient(135deg,#060d1f,#071a17);color:rgba(255,255,255,.9)}
+@media(max-width:768px){.blob{opacity:.14}#cur,#cur-dot{display:none}}
+
+/* ── 3D UPGRADE ADDITIONS ── */
+#hero-3d-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#about-3d-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.5;z-index:0}
+#appt-3d-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.4;z-index:0}
+
+/* Floating 3D orbs CSS layer */
+.orb3d{position:absolute;border-radius:50%;pointer-events:none;animation:orb3df 8s ease-in-out infinite;filter:blur(1px)}
+.orb3d-1{width:80px;height:80px;background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.7),rgba(14,165,233,.2));top:20%;right:12%;animation-delay:0s;box-shadow:0 0 40px rgba(14,165,233,.3),inset 0 0 20px rgba(255,255,255,.2)}
+.orb3d-2{width:50px;height:50px;background:radial-gradient(circle at 35% 35%,rgba(45,212,191,.7),rgba(13,148,136,.2));bottom:28%;left:8%;animation-delay:-3s;box-shadow:0 0 30px rgba(13,148,136,.3),inset 0 0 15px rgba(255,255,255,.2)}
+.orb3d-3{width:35px;height:35px;background:radial-gradient(circle at 35% 35%,rgba(165,180,252,.8),rgba(99,102,241,.2));top:45%;left:20%;animation-delay:-5s;box-shadow:0 0 20px rgba(99,102,241,.3),inset 0 0 10px rgba(255,255,255,.2)}
+.orb3d-4{width:25px;height:25px;background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.8),rgba(14,165,233,.1));top:70%;right:25%;animation-delay:-2s;box-shadow:0 0 15px rgba(14,165,233,.4)}
+@keyframes orb3df{
+  0%,100%{transform:translateY(0) translateX(0) scale(1) rotate(0deg)}
+  25%{transform:translateY(-25px) translateX(10px) scale(1.08) rotate(5deg)}
+  50%{transform:translateY(-12px) translateX(-8px) scale(.94) rotate(-3deg)}
+  75%{transform:translateY(-30px) translateX(5px) scale(1.04) rotate(8deg)}
+}
+
+/* Mouse trail dots */
+.trail-dot{position:fixed;width:6px;height:6px;border-radius:50%;background:radial-gradient(#38bdf8,#0ea5e9);pointer-events:none;z-index:9996;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .6s}
+
+/* 3D depth text effect for hero */
+.hero-3d-text{
+  text-shadow:
+    1px 1px 0 rgba(14,165,233,.15),
+    2px 2px 0 rgba(14,165,233,.1),
+    3px 3px 0 rgba(14,165,233,.08),
+    4px 4px 8px rgba(14,165,233,.1);
+}
+
+/* Perspective grid */
+#grid-canvas{position:absolute;bottom:0;left:0;right:0;height:260px;z-index:0;pointer-events:none;opacity:.18}
+.dark #grid-canvas{opacity:.12}
+
+/* Glowing card borders on hover */
+.tc{position:relative}
+.tc::after{content:'';position:absolute;inset:-1px;border-radius:inherit;background:linear-gradient(135deg,#0ea5e9,#0d9488,#6366f1,#0ea5e9);background-size:300% 300%;opacity:0;z-index:-1;transition:opacity .4s;filter:blur(8px);animation:gbord 4s linear infinite}
+.tc:hover::after{opacity:.5}
+@keyframes gbord{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+/* 3D counter cards with depth */
+.gc.rv.s1,.gc.rv.s2,.gc.rv.s3,.gc.rv.s4{transition:transform .4s cubic-bezier(.34,1.4,.64,1),box-shadow .4s}
+.gc:hover{transform:perspective(600px) rotateX(-6deg) translateY(-8px) scale(1.03)!important;box-shadow:0 30px 70px rgba(14,165,233,.2)!important}
+
+/* Floating geometric shapes */
+.geo-shape{position:absolute;pointer-events:none;opacity:.08;animation:geoRot 20s linear infinite}
+.dark .geo-shape{opacity:.06}
+@keyframes geoRot{to{transform:rotate(360deg)}}
+
+/* Particle canvas overlay */
+#particle-trail-canvas{position:fixed;inset:0;z-index:9995;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="spb"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <canvas id="pl-canvas"></canvas>
+  <div class="pl-bar"><div class="pl-fill" id="pl-fill"></div></div>
+  <p class="pl-txt">Lumina Dental</p>
+</div>
+
+<div id="cur"></div>
+<div id="cur-dot"></div>
+
+<!-- MOBILE MENU -->
+<div id="mm">
+  <div class="text-center space-y-8">
+    <a href="#hero" class="block text-4xl font-light" style="color:var(--cx)" onclick="closeMM()">Home</a>
+    <a href="#about" class="block text-4xl font-light" style="color:var(--cx)" onclick="closeMM()">About</a>
+    <a href="#services" class="block text-4xl font-light" style="color:var(--cx)" onclick="closeMM()">Services</a>
+    <a href="#why-us" class="block text-4xl font-light" style="color:var(--cx)" onclick="closeMM()">Why Us</a>
+    <a href="#testimonials" class="block text-4xl font-light" style="color:var(--cx)" onclick="closeMM()">Reviews</a>
+    <a href="#appointment" class="bp px-8 py-4 rounded-full text-lg inline-block rb" onclick="closeMM()"><span>Book Now</span></a>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nb">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="#hero" class="flex items-center gap-2.5">
+      <svg width="30" height="36" viewBox="0 0 60 70" fill="none">
+        <path d="M10 8C10 8 5 12 5 28C5 38 8 55 15 62C17 64 20 65 22 62C24 59 25 52 30 52C35 52 36 59 38 62C40 65 43 64 45 62C52 55 55 38 55 28C55 12 50 8 50 8C46 4 42 2 36 5C33 6 31 8 30 8C29 8 27 6 24 5C18 2 14 4 10 8Z" fill="url(#ntg)"/>
+        <defs><linearGradient id="ntg" x1="5" y1="2" x2="55" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+      </svg>
+      <span class="font-bold text-xl tracking-tight" style="font-family:'Playfair Display',serif;color:var(--cx)">Lumina</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium" style="color:var(--cm)">
+      <a href="#about" class="nl hover:text-sky-500 transition-colors">About</a>
+      <a href="#services" class="nl hover:text-sky-500 transition-colors">Services</a>
+      <a href="#why-us" class="nl hover:text-sky-500 transition-colors">Why Us</a>
+      <a href="#testimonials" class="nl hover:text-sky-500 transition-colors">Reviews</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="tgl hidden md:block" onclick="toggleDark()"><div class="tth"><span id="ti">☀️</span></div></div>
+      <a href="#appointment" class="hidden md:block bp px-5 py-2.5 rounded-full text-sm rb"><span>Book Now</span></a>
+      <button class="md:hidden w-10 h-10 flex flex-col justify-center items-center gap-1.5" onclick="toggleMM()">
+        <span id="mb1" class="block w-6 h-0.5 rounded-full transition-all" style="background:var(--cx)"></span>
+        <span id="mb2" class="block w-6 h-0.5 rounded-full transition-all" style="background:var(--cx)"></span>
+        <span id="mb3" class="block w-4 h-0.5 rounded-full transition-all" style="background:var(--cx)"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<!-- PARTICLE TRAIL CANVAS (global) -->
+<canvas id="particle-trail-canvas"></canvas>
+
+<section id="hero" class="hsec">
+  <canvas id="hero-3d-bg"></canvas>
+  <canvas id="hc"></canvas>
+  <canvas id="grid-canvas"></canvas>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="orb3d orb3d-1"></div>
+  <div class="orb3d orb3d-2"></div>
+  <div class="orb3d orb3d-3"></div>
+  <div class="orb3d orb3d-4"></div>
+  <svg class="geo-shape" style="width:180px;height:180px;top:10%;left:5%" viewBox="0 0 100 100"><polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#0ea5e9" stroke-width="1.5"/></svg>
+  <svg class="geo-shape" style="width:120px;height:120px;bottom:15%;right:5%;animation-direction:reverse;animation-duration:14s" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" fill="none" stroke="#0d9488" stroke-width="1.5" transform="rotate(45 50 50)"/></svg>
+  <svg class="geo-shape" style="width:90px;height:90px;top:60%;right:18%;animation-duration:25s" viewBox="0 0 100 100"><polygon points="50,5 97,35 79,90 21,90 3,35" fill="none" stroke="#6366f1" stroke-width="1.5"/></svg>
+
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 pt-28 pb-20 grid lg:grid-cols-2 gap-12 items-center relative z-10 w-full">
+    <div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 gc rv" style="color:var(--cb)">
+        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse inline-block"></span>Now accepting new patients
+      </div>
+      <h1 class="rv s1 hero-3d-text" style="font-family:'Playfair Display',serif;font-size:clamp(2.6rem,5vw,4.4rem);line-height:1.1;color:var(--cx)">
+        Your Smile,<br><span class="gt italic">Our Priority</span>
+      </h1>
+      <p class="mt-6 text-lg leading-relaxed rv s2" style="color:var(--cm);max-width:480px">Experience dental care reimagined — cutting-edge technology meets compassionate, patient-first treatment for a smile you'll love.</p>
+      <div class="flex flex-wrap gap-4 mt-10 rv s3">
+        <a href="#appointment" class="bp px-8 py-4 rounded-full font-semibold text-base inline-flex items-center gap-2 rb">
+          <span>Book Free Consultation</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#services" class="bo px-8 py-4 rounded-full font-semibold text-base inline-block"><span>Explore Services</span></a>
+      </div>
+      <div class="flex gap-8 mt-12 rv s4">
+        <div><div class="text-3xl font-bold" style="font-family:'Playfair Display',serif;color:var(--cx)">15+</div><div class="text-sm" style="color:var(--cm)">Years Experience</div></div>
+        <div class="w-px" style="background:rgba(14,165,233,.2)"></div>
+        <div><div class="text-3xl font-bold" style="font-family:'Playfair Display',serif;color:var(--cx)">8,000+</div><div class="text-sm" style="color:var(--cm)">Happy Patients</div></div>
+        <div class="w-px" style="background:rgba(14,165,233,.2)"></div>
+        <div><div class="text-3xl font-bold" style="font-family:'Playfair Display',serif;color:var(--cx)">4.9★</div><div class="text-sm" style="color:var(--cm)">Average Rating</div></div>
+      </div>
+    </div>
+
+    <!-- 3D Hero Card -->
+    <div class="hidden lg:block">
+      <div class="h3s" id="h3s">
+        <div class="h3w" id="h3w">
+          <div class="hcm" id="hcm">
+            <div class="hsh"></div>
+            <div class="cr">
+              <div style="position:relative;z-index:1;text-align:center">
+                <svg width="95" height="110" viewBox="0 0 60 70" fill="none" class="fb">
+                  <path d="M10 8C10 8 5 12 5 28C5 38 8 55 15 62C17 64 20 65 22 62C24 59 25 52 30 52C35 52 36 59 38 62C40 65 43 64 45 62C52 55 55 38 55 28C55 12 50 8 50 8C46 4 42 2 36 5C33 6 31 8 30 8C29 8 27 6 24 5C18 2 14 4 10 8Z" fill="url(#hg)"/>
+                  <defs><linearGradient id="hg" x1="5" y1="2" x2="55" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+                </svg>
+                <p style="font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--cm);margin-top:.3rem">Premium Care</p>
+              </div>
+            </div>
+            <div style="text-align:center;padding:0 1.5rem">
+              <p class="gt" style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700">Lumina Dental</p>
+              <p style="font-size:.7rem;color:var(--cm);margin-top:.2rem">Since 2009 · New York</p>
+            </div>
+            <div style="background:linear-gradient(135deg,rgba(14,165,233,.1),rgba(13,148,136,.1));border:1px solid rgba(14,165,233,.2);border-radius:12px;padding:.5rem 1.2rem;font-size:.78rem;font-weight:600;color:var(--cx)">⭐ 4.9 · 8,000+ patients</div>
+          </div>
+        </div>
+        <!-- Floating mini-cards -->
+        <div class="mc fa" style="top:6%;left:-6%"><span style="color:#0ea5e9;margin-right:.4rem">✓</span><strong>Pain-Free</strong> Treatment</div>
+        <div class="mc fc" style="top:16%;right:-8%">
+          <div style="display:flex;align-items:center;gap:.5rem"><span style="font-size:1.2rem">😁</span><div><div style="font-weight:600;font-size:.75rem;color:var(--cx)">Smile Design</div><div style="font-size:.6rem;color:var(--cm)">Just completed</div></div></div>
+        </div>
+        <div class="mc fb" style="bottom:22%;left:-10%">
+          <div style="display:flex;align-items:center;gap:.5rem"><span style="font-size:1.1rem">🏆</span><div style="font-weight:600;font-size:.75rem;color:var(--cx)">Award-Winning</div></div>
+        </div>
+        <div class="mc fa" style="bottom:10%;right:-5%;animation-delay:-3s"><span style="font-size:.75rem;color:#0d9488;font-weight:700">ISO Certified ✓</span></div>
+        <!-- Orbit deco -->
+        <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:.12">
+          <div style="width:360px;height:360px;border-radius:50%;border:1px dashed rgba(14,165,233,.6);animation:rr2 22s linear infinite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 rv" style="color:var(--cm)">
+    <span class="text-xs tracking-widest uppercase font-medium">Scroll</span>
+    <div class="w-5 h-8 rounded-full border-2 flex items-start justify-center p-1" style="border-color:rgba(14,165,233,.4)">
+      <div class="w-1 h-2 rounded-full bg-sky-400 animate-bounce"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ ABOUT ═══════ -->
+<section id="about" class="py-28 relative overflow-hidden str" style="background-color:var(--cw)">
+  <canvas id="about-3d-canvas"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-8" style="position:relative;z-index:1">
+    <div class="grid lg:grid-cols-2 gap-20 items-center">
+      <div class="relative rl">
+        <div class="tc rounded-3xl overflow-hidden" id="at">
+          <div id="ai" style="transform-style:preserve-3d;transition:transform .05s linear">
+            <div class="tsh"></div>
+            <div style="background:linear-gradient(135deg,#e0f2fe,#ccfbf1,#e0e7ff);height:460px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+              <div style="position:relative;width:260px;height:280px">
+                <svg width="175" height="205" viewBox="0 0 60 70" fill="none" style="position:absolute;left:42px;top:22px" class="fb">
+                  <path d="M10 8C10 8 5 12 5 28C5 38 8 55 15 62C17 64 20 65 22 62C24 59 25 52 30 52C35 52 36 59 38 62C40 65 43 64 45 62C52 55 55 38 55 28C55 12 50 8 50 8C46 4 42 2 36 5C33 6 31 8 30 8C29 8 27 6 24 5C18 2 14 4 10 8Z" fill="url(#ag2)" opacity=".7"/>
+                  <defs><linearGradient id="ag2" x1="5" y1="2" x2="55" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+                </svg>
+                <div style="position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(14,165,233,.3);animation:rr2 16s linear infinite"></div>
+                <div style="position:absolute;bottom:0;right:0;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-radius:16px;padding:.8rem 1.2rem;font-size:.78rem;font-weight:600;color:var(--cx);border:1px solid rgba(14,165,233,.2)">
+                  <span style="color:#0d9488">92%</span> satisfaction
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="absolute -bottom-6 -right-6 gc rounded-2xl p-5 max-w-xs">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background:linear-gradient(135deg,#0ea5e9,#0d9488)">🏆</div>
+            <div><div class="font-semibold text-sm" style="color:var(--cx)">Award-Winning Clinic</div><div class="text-xs" style="color:var(--cm)">Best Dental Practice 2024</div></div>
+          </div>
+          <div class="sb"><div class="sf" data-width="92"></div></div>
+          <div class="flex justify-between text-xs mt-1" style="color:var(--cm)"><span>Patient satisfaction</span><span>92%</span></div>
+        </div>
+        <div class="absolute -top-6 -left-6 w-24 h-24 rounded-full opacity-20 fa" style="background:linear-gradient(135deg,#0ea5e9,#0d9488)"></div>
+      </div>
+      <div class="rr">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6" style="background:rgba(14,165,233,.08);color:var(--cb)">✦ About Our Clinic</div>
+        <h2 class="text-4xl lg:text-5xl font-bold mb-6 leading-tight" style="font-family:'Playfair Display',serif;color:var(--cx)">Crafting Smiles With <span class="gt">Precision & Care</span></h2>
+        <p class="text-base leading-relaxed mb-6" style="color:var(--cm)">At Lumina Dental, we believe every smile tells a story. For over 15 years, our board-certified specialists have combined artistry with the latest dental technology to transform lives.</p>
+        <p class="text-base leading-relaxed mb-8" style="color:var(--cm)">Our facility features digital X-rays, 3D scanning, laser dentistry, and sedation options — ensuring every visit is comfortable, efficient, and anxiety-free.</p>
+        <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="wc2" style="padding:1rem"><div class="text-2xl mb-2">🔬</div><div class="font-semibold text-sm mb-1" style="color:var(--cx)">Advanced Technology</div><div class="text-xs" style="color:var(--cm)">3D scanning, laser, digital X-ray</div></div>
+          <div class="wc2" style="padding:1rem"><div class="text-2xl mb-2">💆</div><div class="font-semibold text-sm mb-1" style="color:var(--cx)">Comfort-First</div><div class="text-xs" style="color:var(--cm)">Sedation, warm environment</div></div>
+          <div class="wc2" style="padding:1rem"><div class="text-2xl mb-2">👨‍⚕️</div><div class="font-semibold text-sm mb-1" style="color:var(--cx)">Expert Team</div><div class="text-xs" style="color:var(--cm)">10 board-certified specialists</div></div>
+          <div class="wc2" style="padding:1rem"><div class="text-2xl mb-2">⏱️</div><div class="font-semibold text-sm mb-1" style="color:var(--cx)">Flexible Hours</div><div class="text-xs" style="color:var(--cm)">Evenings & weekends available</div></div>
+        </div>
+        <a href="#appointment" class="bp px-8 py-4 rounded-full font-semibold inline-flex items-center gap-2 rb">
+          <span>Meet Our Team</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SERVICES ═══════ -->
+<section id="services" class="py-28 relative overflow-hidden gbg">
+  <canvas id="svc"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-16 rv">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6" style="background:rgba(14,165,233,.08);color:var(--cb)">✦ Our Services</div>
+      <h2 class="text-4xl lg:text-5xl font-bold leading-tight" style="font-family:'Playfair Display',serif;color:var(--cx)">Everything Your <span class="gt">Smile Needs</span></h2>
+      <p class="mt-4 text-lg max-w-xl mx-auto" style="color:var(--cm)">Comprehensive dental care under one roof — from routine cleanings to full smile makeovers.</p>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="tc rounded-3xl p-7 rv s1" data-tilt><div class="tsh"></div><div class="ci text-4xl mb-4">🦷</div><h3 class="text-xl font-bold mb-3" style="font-family:'Playfair Display',serif;color:var(--cx)">Preventive Care</h3><p class="text-sm leading-relaxed mb-5" style="color:var(--cm)">Regular cleanings, exams, and X-rays to catch issues early and keep your smile healthy for life.</p><div class="h-px mb-5" style="background:linear-gradient(90deg,rgba(14,165,233,.3),transparent)"></div><div class="flex flex-wrap gap-2"><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(14,165,233,.08);color:var(--cb)">Cleanings</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(14,165,233,.08);color:var(--cb)">X-Rays</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(14,165,233,.08);color:var(--cb)">Sealants</span></div></div>
+      <div class="tc rounded-3xl p-7 rv s2" data-tilt><div class="tsh"></div><div class="ci text-4xl mb-4">✨</div><h3 class="text-xl font-bold mb-3" style="font-family:'Playfair Display',serif;color:var(--cx)">Teeth Whitening</h3><p class="text-sm leading-relaxed mb-5" style="color:var(--cm)">Professional-grade whitening delivering dramatic results safely — up to 10 shades brighter.</p><div class="h-px mb-5" style="background:linear-gradient(90deg,rgba(13,148,136,.3),transparent)"></div><div class="flex flex-wrap gap-2"><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(13,148,136,.08);color:var(--ct)">In-Office</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(13,148,136,.08);color:var(--ct)">Take-Home</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(13,148,136,.08);color:var(--ct)">Laser</span></div></div>
+      <div class="tc rounded-3xl p-7 rv s3" data-tilt><div class="tsh"></div><div class="ci text-4xl mb-4">😊</div><h3 class="text-xl font-bold mb-3" style="font-family:'Playfair Display',serif;color:var(--cx)">Smile Design</h3><p class="text-sm leading-relaxed mb-5" style="color:var(--cm)">Digital smile design with veneers, bonding, and contouring for a perfectly natural result.</p><div class="h-px mb-5" style="background:linear-gradient(90deg,rgba(99,102,241,.3),transparent)"></div><div class="flex flex-wrap gap-2"><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(99,102,241,.08);color:#6366f1">Veneers</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(99,102,241,.08);color:#6366f1">Bonding</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(99,102,241,.08);color:#6366f1">3D Preview</span></div></div>
+      <div class="tc rounded-3xl p-7 rv s4" data-tilt><div class="tsh"></div><div class="ci text-4xl mb-4">🔧</div><h3 class="text-xl font-bold mb-3" style="font-family:'Playfair Display',serif;color:var(--cx)">Dental Implants</h3><p class="text-sm leading-relaxed mb-5" style="color:var(--cm)">Permanent, natural-looking replacements with titanium implants that last a lifetime.</p><div class="h-px mb-5" style="background:linear-gradient(90deg,rgba(14,165,233,.3),transparent)"></div><div class="flex flex-wrap gap-2"><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(14,165,233,.08);color:var(--cb)">Single</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(14,165,233,.08);color:var(--cb)">Multiple</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(14,165,233,.08);color:var(--cb)">All-on-4</span></div></div>
+      <div class="tc rounded-3xl p-7 rv s5" data-tilt><div class="tsh"></div><div class="ci text-4xl mb-4">📐</div><h3 class="text-xl font-bold mb-3" style="font-family:'Playfair Display',serif;color:var(--cx)">Orthodontics</h3><p class="text-sm leading-relaxed mb-5" style="color:var(--cm)">Invisible aligners and traditional braces for beautifully straight teeth at any age.</p><div class="h-px mb-5" style="background:linear-gradient(90deg,rgba(13,148,136,.3),transparent)"></div><div class="flex flex-wrap gap-2"><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(13,148,136,.08);color:var(--ct)">Invisalign</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(13,148,136,.08);color:var(--ct)">Braces</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(13,148,136,.08);color:var(--ct)">Retainers</span></div></div>
+      <div class="tc rounded-3xl p-7 rv s6" data-tilt><div class="tsh"></div><div class="ci text-4xl mb-4">🚨</div><h3 class="text-xl font-bold mb-3" style="font-family:'Playfair Display',serif;color:var(--cx)">Emergency Care</h3><p class="text-sm leading-relaxed mb-5" style="color:var(--cm)">Same-day emergency appointments for toothaches, chips, and accidents — 24/7.</p><div class="h-px mb-5" style="background:linear-gradient(90deg,rgba(239,68,68,.3),transparent)"></div><div class="flex flex-wrap gap-2"><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(239,68,68,.08);color:#ef4444">Same-Day</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(239,68,68,.08);color:#ef4444">24/7 Line</span><span class="text-xs px-3 py-1 rounded-full" style="background:rgba(239,68,68,.08);color:#ef4444">Pain Relief</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ WHY US ═══════ -->
+<section id="why-us" class="py-28 relative overflow-hidden" style="background:var(--cw)">
+  <canvas id="wc"></canvas>
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-16 rv">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6" style="background:rgba(14,165,233,.08);color:var(--cb)">✦ Why Choose Us</div>
+      <h2 class="text-4xl lg:text-5xl font-bold leading-tight" style="font-family:'Playfair Display',serif;color:var(--cx)">The Lumina <span class="gt">Difference</span></h2>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-20" id="cnt-sec">
+      <div class="gc rounded-3xl p-6 text-center rv s1"><div class="text-5xl font-black mb-2 gt" style="font-family:'Playfair Display',serif"><span class="cv" data-target="8000" data-suffix="+">0</span></div><div class="text-sm font-medium" style="color:var(--cm)">Happy Patients</div><div class="mt-3 text-2xl">😊</div></div>
+      <div class="gc rounded-3xl p-6 text-center rv s2"><div class="text-5xl font-black mb-2 gt" style="font-family:'Playfair Display',serif"><span class="cv" data-target="15" data-suffix="+">0</span></div><div class="text-sm font-medium" style="color:var(--cm)">Years Experience</div><div class="mt-3 text-2xl">🏆</div></div>
+      <div class="gc rounded-3xl p-6 text-center rv s3"><div class="text-5xl font-black mb-2 gt" style="font-family:'Playfair Display',serif"><span class="cv" data-target="10" data-suffix="">0</span></div><div class="text-sm font-medium" style="color:var(--cm)">Specialists</div><div class="mt-3 text-2xl">👨‍⚕️</div></div>
+      <div class="gc rounded-3xl p-6 text-center rv s4"><div class="text-5xl font-black mb-2 gt" style="font-family:'Playfair Display',serif"><span class="cv" data-target="99" data-suffix="%">0</span></div><div class="text-sm font-medium" style="color:var(--cm)">Satisfaction Rate</div><div class="mt-3 text-2xl">⭐</div></div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="wc2 rv s1"><div class="wi" style="background:linear-gradient(135deg,#0ea5e9,#0d9488)">🔬</div><h3 class="text-lg font-bold mb-2" style="color:var(--cx)">Cutting-Edge Technology</h3><p class="text-sm leading-relaxed" style="color:var(--cm)">3D cone beam CT scanning, digital impressions, and laser dentistry for precise, minimally invasive care.</p></div>
+      <div class="wc2 rv s2"><div class="wi" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">💎</div><h3 class="text-lg font-bold mb-2" style="color:var(--cx)">Premium Materials</h3><p class="text-sm leading-relaxed" style="color:var(--cm)">Only the finest — zirconia, lithium disilicate, and medical-grade titanium implants.</p></div>
+      <div class="wc2 rv s3"><div class="wi" style="background:linear-gradient(135deg,#0d9488,#14b8a6)">🛡️</div><h3 class="text-lg font-bold mb-2" style="color:var(--cx)">Sterilization Standards</h3><p class="text-sm leading-relaxed" style="color:var(--cm)">Hospital-grade sterilization protocols, single-use instruments, strict infection control.</p></div>
+      <div class="wc2 rv s4"><div class="wi" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">💳</div><h3 class="text-lg font-bold mb-2" style="color:var(--cx)">Flexible Financing</h3><p class="text-sm leading-relaxed" style="color:var(--cm)">0% interest payment plans, all major insurance accepted, transparent pricing.</p></div>
+      <div class="wc2 rv s5"><div class="wi" style="background:linear-gradient(135deg,#ec4899,#f472b6)">🌸</div><h3 class="text-lg font-bold mb-2" style="color:var(--cx)">Relaxing Environment</h3><p class="text-sm leading-relaxed" style="color:var(--cm)">Spa-like atmosphere, aromatherapy, Netflix during treatment, noise-canceling headphones.</p></div>
+      <div class="wc2 rv s6"><div class="wi" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">📱</div><h3 class="text-lg font-bold mb-2" style="color:var(--cx)">Digital Patient Portal</h3><p class="text-sm leading-relaxed" style="color:var(--cm)">Book, reschedule, view records, and get reminders — all from your phone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ TESTIMONIALS ═══════ -->
+<section id="testimonials" class="py-28 relative overflow-hidden gbg">
+  <div class="blob b1" style="opacity:.16"></div>
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-16 rv">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6" style="background:rgba(14,165,233,.08);color:var(--cb)">✦ Patient Reviews</div>
+      <h2 class="text-4xl lg:text-5xl font-bold leading-tight" style="font-family:'Playfair Display',serif;color:var(--cx)">Real Smiles, <span class="gt">Real Stories</span></h2>
+    </div>
+    <div class="relative overflow-hidden rv">
+      <div class="tt" id="tt">
+        <div class="ts px-2"><div class="grid md:grid-cols-3 gap-6">
+          <div class="tc rounded-3xl p-7" data-tilt><div class="tsh"></div><div class="flex gap-0.5 mb-4" style="color:#fbbf24">★★★★★</div><p class="text-sm leading-relaxed mb-6 italic" style="color:var(--cm)">"Lumina completely transformed my smile. The team was incredibly gentle and results exceeded every expectation. I smile with confidence for the first time in years!"</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);color:#fff">SJ</div><div><div class="font-semibold text-sm" style="color:var(--cx)">Sarah Johnson</div><div class="text-xs" style="color:var(--cm)">Smile Makeover</div></div></div></div>
+          <div class="tc rounded-3xl p-7" data-tilt><div class="tsh"></div><div class="flex gap-0.5 mb-4" style="color:#fbbf24">★★★★★</div><p class="text-sm leading-relaxed mb-6 italic" style="color:var(--cm)">"After years of dental anxiety, I finally found a practice that truly cares. The sedation made my implant procedure completely comfortable. Highly recommend!"</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff">MC</div><div><div class="font-semibold text-sm" style="color:var(--cx)">Michael Chen</div><div class="text-xs" style="color:var(--cm)">Dental Implants</div></div></div></div>
+          <div class="tc rounded-3xl p-7" data-tilt><div class="tsh"></div><div class="flex gap-0.5 mb-4" style="color:#fbbf24">★★★★★</div><p class="text-sm leading-relaxed mb-6 italic" style="color:var(--cm)">"The Invisalign treatment was seamless. Dr. Park explained every step and my teeth are now perfectly straight. Worth every single penny!"</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#ec4899,#f472b6);color:#fff">EL</div><div><div class="font-semibold text-sm" style="color:var(--cx)">Emma Laurent</div><div class="text-xs" style="color:var(--cm)">Invisalign</div></div></div></div>
+        </div></div>
+        <div class="ts px-2"><div class="grid md:grid-cols-3 gap-6">
+          <div class="tc rounded-3xl p-7" data-tilt><div class="tsh"></div><div class="flex gap-0.5 mb-4" style="color:#fbbf24">★★★★★</div><p class="text-sm leading-relaxed mb-6 italic" style="color:var(--cm)">"Emergency appointment on a Sunday — they were there for me. Toothache gone by evening. The staff treated me like family. This is my clinic for life."</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff">DP</div><div><div class="font-semibold text-sm" style="color:var(--cx)">David Park</div><div class="text-xs" style="color:var(--cm)">Emergency Care</div></div></div></div>
+          <div class="tc rounded-3xl p-7" data-tilt><div class="tsh"></div><div class="flex gap-0.5 mb-4" style="color:#fbbf24">★★★★★</div><p class="text-sm leading-relaxed mb-6 italic" style="color:var(--cm)">"The whitening results are stunning — 8 shades brighter in one visit. The team was professional, fast, and thorough with aftercare advice."</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff">AM</div><div><div class="font-semibold text-sm" style="color:var(--cx)">Aisha Malik</div><div class="text-xs" style="color:var(--cm)">Whitening</div></div></div></div>
+          <div class="tc rounded-3xl p-7" data-tilt><div class="tsh"></div><div class="flex gap-0.5 mb-4" style="color:#fbbf24">★★★★★</div><p class="text-sm leading-relaxed mb-6 italic" style="color:var(--cm)">"Brought my whole family here. My kids actually look forward to their appointments — the team makes dentistry genuinely enjoyable."</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff">JR</div><div><div class="font-semibold text-sm" style="color:var(--cx)">James Rivera</div><div class="text-xs" style="color:var(--cm)">Family Patient</div></div></div></div>
+        </div></div>
+      </div>
+      <div class="flex items-center justify-center gap-4 mt-10">
+        <button onclick="pSlide()" class="w-12 h-12 rounded-full flex items-center justify-center hover:scale-110 transition-transform" style="background:var(--cg);border:1px solid rgba(14,165,233,.2);backdrop-filter:blur(12px);color:var(--cb)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="flex gap-2" id="tdots">
+          <div style="width:10px;height:10px;border-radius:99px;background:#38bdf8;transform:scaleX(2);transition:all .3s"></div>
+          <div style="width:10px;height:10px;border-radius:99px;background:rgba(14,165,233,.25);transition:all .3s"></div>
+        </div>
+        <button onclick="nSlide()" class="w-12 h-12 rounded-full flex items-center justify-center hover:scale-110 transition-transform" style="background:var(--cg);border:1px solid rgba(14,165,233,.2);backdrop-filter:blur(12px);color:var(--cb)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ APPOINTMENT ═══════ -->
+<section id="appointment" class="py-28 relative overflow-hidden" style="background:var(--cw)">
+  <canvas id="appt-3d-canvas"></canvas>
+  <div style="position:absolute;top:-200px;right:-200px;width:600px;height:600px;border-radius:50%;background:radial-gradient(rgba(14,165,233,.07),transparent 70%);pointer-events:none"></div>
+  <div class="max-w-6xl mx-auto px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-start">
+      <div class="rl">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6" style="background:rgba(14,165,233,.08);color:var(--cb)">✦ Book Appointment</div>
+        <h2 class="text-4xl lg:text-5xl font-bold leading-tight mb-6" style="font-family:'Playfair Display',serif;color:var(--cx)">Ready for Your <span class="gt">Perfect Smile?</span></h2>
+        <p class="text-base leading-relaxed mb-8" style="color:var(--cm)">Your first consultation is completely free. Fill in the form and our care coordinator will confirm your appointment within 2 hours.</p>
+        <div class="space-y-4 mb-8">
+          <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(14,165,233,.1)">📍</div><div><div class="font-semibold text-sm" style="color:var(--cx)">123 Smile Avenue, Suite 400</div><div class="text-xs" style="color:var(--cm)">New York, NY 10001</div></div></div>
+          <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(14,165,233,.1)">📞</div><div><div class="font-semibold text-sm" style="color:var(--cx)">(212) 555-SMILE</div><div class="text-xs" style="color:var(--cm)">Available 8am–8pm weekdays</div></div></div>
+          <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:rgba(14,165,233,.1)">🕐</div><div><div class="font-semibold text-sm" style="color:var(--cx)">Mon–Fri: 8am–7pm · Sat: 9am–4pm</div><div class="text-xs" style="color:var(--cm)">Emergency line open 24/7</div></div></div>
+        </div>
+        <div class="gc rounded-2xl p-5" style="background:linear-gradient(135deg,rgba(14,165,233,.06),rgba(13,148,136,.06));border:1px solid rgba(14,165,233,.15)">
+          <div class="flex items-start gap-3"><div class="text-3xl">"</div><p class="text-sm italic leading-relaxed" style="color:var(--cm)">Booking was effortless and the team responded within the hour. 10/10 experience start to finish.</p></div>
+          <div class="flex items-center gap-2 mt-3"><div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style="background:linear-gradient(135deg,#0ea5e9,#0d9488);color:#fff">LN</div><span class="text-xs font-medium" style="color:var(--cx)">Lisa Nguyen</span></div>
+        </div>
+      </div>
+      <div class="gc rounded-3xl p-8 rr">
+        <form id="af" onsubmit="submitForm(event)" class="space-y-5">
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">First Name</label><input type="text" placeholder="Alex" required class="fi w-full rounded-xl px-4 py-3 text-sm"/></div>
+            <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">Last Name</label><input type="text" placeholder="Johnson" required class="fi w-full rounded-xl px-4 py-3 text-sm"/></div>
+          </div>
+          <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">Email</label><input type="email" placeholder="alex@email.com" required class="fi w-full rounded-xl px-4 py-3 text-sm"/></div>
+          <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">Phone</label><input type="tel" placeholder="(555) 000-0000" class="fi w-full rounded-xl px-4 py-3 text-sm"/></div>
+          <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">Service</label><select class="fi w-full rounded-xl px-4 py-3 text-sm" style="cursor:pointer"><option value="">Select a service...</option><option>General Check-up & Cleaning</option><option>Teeth Whitening</option><option>Smile Design / Veneers</option><option>Dental Implants</option><option>Orthodontics / Invisalign</option><option>Emergency Appointment</option></select></div>
+          <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">Preferred Date</label><input type="date" class="fi w-full rounded-xl px-4 py-3 text-sm"/></div>
+          <div><label class="block text-xs font-semibold mb-2 tracking-wide uppercase" style="color:var(--cm)">Message</label><textarea rows="3" placeholder="Any questions or special requests..." class="fi w-full rounded-xl px-4 py-3 text-sm resize-none"></textarea></div>
+          <button type="submit" id="sb" class="bp w-full py-4 rounded-xl font-semibold text-base flex items-center justify-center gap-2 rb">
+            <span id="bt">Book Free Consultation</span>
+            <svg id="ba" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <p class="text-xs text-center" style="color:var(--cm)">🔒 Your info is secure. We'll respond within 2 hours.</p>
+        </form>
+        <div id="fs" class="hidden text-center py-8"><div class="text-6xl mb-4">🎉</div><h3 class="text-2xl font-bold mb-2" style="font-family:'Playfair Display',serif;color:var(--cx)">You're all set!</h3><p style="color:var(--cm)">We'll confirm your appointment within 2 hours.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+      <div>
+        <div class="flex items-center gap-2.5 mb-4">
+          <svg width="28" height="34" viewBox="0 0 60 70" fill="none"><path d="M10 8C10 8 5 12 5 28C5 38 8 55 15 62C17 64 20 65 22 62C24 59 25 52 30 52C35 52 36 59 38 62C40 65 43 64 45 62C52 55 55 38 55 28C55 12 50 8 50 8C46 4 42 2 36 5C33 6 31 8 30 8C29 8 27 6 24 5C18 2 14 4 10 8Z" fill="url(#ftg)"/><defs><linearGradient id="ftg" x1="5" y1="2" x2="55" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient></defs></svg>
+          <span class="font-bold text-xl tracking-tight text-white" style="font-family:'Playfair Display',serif">Lumina</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-5" style="color:rgba(255,255,255,.42)">Crafting confident smiles with precision care and cutting-edge technology since 2009.</p>
+        <div class="flex gap-3">
+          <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 hover:bg-sky-500 transition-all" style="background:rgba(255,255,255,.1)"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+          <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 hover:bg-pink-500 transition-all" style="background:rgba(255,255,255,.1)"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+        </div>
+      </div>
+      <div><h4 class="font-semibold mb-5 text-sm tracking-wider uppercase" style="color:rgba(255,255,255,.45)">Services</h4><ul class="space-y-3 text-sm" style="color:rgba(255,255,255,.38)"><li><a href="#" class="hover:text-sky-400 transition-colors">Preventive Care</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Teeth Whitening</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Smile Design</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Dental Implants</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Orthodontics</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Emergency Care</a></li></ul></div>
+      <div><h4 class="font-semibold mb-5 text-sm tracking-wider uppercase" style="color:rgba(255,255,255,.45)">Company</h4><ul class="space-y-3 text-sm" style="color:rgba(255,255,255,.38)"><li><a href="#" class="hover:text-sky-400 transition-colors">About Us</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Our Team</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Testimonials</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Blog</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Careers</a></li><li><a href="#" class="hover:text-sky-400 transition-colors">Contact</a></li></ul></div>
+      <div><h4 class="font-semibold mb-5 text-sm tracking-wider uppercase" style="color:rgba(255,255,255,.45)">Stay Updated</h4><p class="text-sm mb-4" style="color:rgba(255,255,255,.38)">Dental tips and news to your inbox.</p><div class="flex gap-2"><input type="email" placeholder="your@email.com" class="fi flex-1 rounded-xl px-4 py-2.5 text-sm" style="background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#fff"/><button class="bp px-4 py-2.5 rounded-xl text-sm"><span>→</span></button></div></div>
+    </div>
+    <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs" style="border-top:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.28)">
+      <p>© 2024 Lumina Dental. All rights reserved.</p>
+      <div class="flex gap-6"><a href="#" class="hover:text-sky-400 transition-colors">Privacy</a><a href="#" class="hover:text-sky-400 transition-colors">Terms</a><a href="#" class="hover:text-sky-400 transition-colors">Accessibility</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── PRELOADER Three.js ─────────────────────────────── */
+(function(){
+  const c=document.getElementById('pl-canvas');
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(window.devicePixelRatio); R.setSize(200,200);
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(45,1,.1,100);
+  cam.position.z=5;
+  // Tooth via lathe
+  const pts=[];
+  for(let i=0;i<=20;i++){const t=i/20; pts.push(new THREE.Vector2(Math.sin(t*Math.PI)*(0.88-t*.28), -t*2.4+1.1));}
+  const geo=new THREE.LatheGeometry(pts,32);
+  const mat=new THREE.MeshPhongMaterial({color:0x0ea5e9,emissive:0x062a45,specular:0x7dd3fc,shininess:130,transparent:true,opacity:.95});
+  const tooth=new THREE.Mesh(geo,mat); sc.add(tooth);
+  sc.add(Object.assign(new THREE.AmbientLight(0xffffff,.4)));
+  const dl=new THREE.DirectionalLight(0x38bdf8,1.2); dl.position.set(3,3,5); sc.add(dl);
+  const dl2=new THREE.DirectionalLight(0x0d9488,.8); dl2.position.set(-3,-2,3); sc.add(dl2);
+  const ring1=new THREE.Mesh(new THREE.TorusGeometry(1.7,.02,8,100),new THREE.MeshBasicMaterial({color:0x0ea5e9,transparent:true,opacity:.38}));
+  ring1.rotation.x=Math.PI/2; sc.add(ring1);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.3,.015,8,80),new THREE.MeshBasicMaterial({color:0x0d9488,transparent:true,opacity:.28}));
+  ring2.rotation.x=Math.PI/2.5; sc.add(ring2);
+  let f=0;
+  const dark=()=>document.documentElement.classList.contains('dark');
+  (function anim(){
+    if(document.getElementById('preloader').classList.contains('hidden'))return;
+    f++; tooth.rotation.y+=.018; tooth.rotation.x=Math.sin(f*.02)*.28;
+    ring1.rotation.z+=.012; ring2.rotation.z-=.008;
+    R.setClearColor(dark()?0x0a0f1e:0xffffff,1); R.render(sc,cam);
+    requestAnimationFrame(anim);
+  })();
+  // Progress
+  let p=0; const fill=document.getElementById('pl-fill');
+  const iv=setInterval(()=>{p+=Math.random()*20; if(p>100)p=100; fill.style.width=p+'%'; if(p>=100)clearInterval(iv);},90);
+})();
+
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('preloader').classList.add('hidden');
+    document.querySelectorAll('#hero .rv').forEach((el,i)=>setTimeout(()=>el.classList.add('vis'),i*140));
+  },1900);
+});
+
+/* ── HERO PARTICLE CANVAS ───────────────────────────── */
+(function(){
+  const c=document.getElementById('hc');
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(60,1,.1,200);
+  cam.position.z=30;
+  const N=200, pos=new Float32Array(N*3), col=new Float32Array(N*3);
+  const cs=[new THREE.Color(0x0ea5e9),new THREE.Color(0x0d9488),new THREE.Color(0x6366f1)];
+  for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*80;pos[i*3+1]=(Math.random()-.5)*50;pos[i*3+2]=(Math.random()-.5)*40;const c2=cs[Math.floor(Math.random()*3)];col[i*3]=c2.r;col[i*3+1]=c2.g;col[i*3+2]=c2.b;}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const pts=new THREE.Points(g,new THREE.PointsMaterial({size:.32,vertexColors:true,transparent:true,opacity:.65,sizeAttenuation:true}));
+  sc.add(pts);
+  const wire=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(10,2)),new THREE.LineBasicMaterial({color:0x0ea5e9,transparent:true,opacity:.055}));
+  sc.add(wire);
+  const tor=new THREE.Mesh(new THREE.TorusGeometry(8,.04,8,80),new THREE.MeshBasicMaterial({color:0x0d9488,transparent:true,opacity:.09}));
+  tor.rotation.x=1.2; sc.add(tor);
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth-.5)*2;my=(e.clientY/window.innerHeight-.5)*2;});
+  function rsz(){const b=c.getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+  (function anim(){rsz();pts.rotation.y+=.0008;pts.rotation.x+=.0004;wire.rotation.y+=.0015;wire.rotation.x+=.0004;tor.rotation.z+=.003;cam.position.x+=(mx*2-cam.position.x)*.04;cam.position.y+=(-my*1.5-cam.position.y)*.04;cam.lookAt(sc.position);R.render(sc,cam);requestAnimationFrame(anim);})();
+})();
+
+/* ── WHY-US PARTICLE CANVAS ─────────────────────────── */
+(function(){
+  const c=document.getElementById('wc');
+  if(!c)return;
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,.1,100);
+  cam.position.z=20;
+  const g2=new THREE.Group();
+  for(let i=0;i<130;i++){
+    const hue=Math.random()>.5?0x0ea5e9:0x0d9488;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),new THREE.MeshBasicMaterial({color:hue,transparent:true,opacity:Math.random()*.5+.18}));
+    m.position.set((Math.random()-.5)*42,(Math.random()-.5)*26,(Math.random()-.5)*16);
+    m.userData={sp:Math.random()*.01+.003,ph:Math.random()*Math.PI*2};
+    g2.add(m);
+  }
+  sc.add(g2);
+  const oct=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(6,0)),new THREE.LineBasicMaterial({color:0x0ea5e9,transparent:true,opacity:.07}));
+  sc.add(oct);
+  let ff=0;
+  function rsz(){const b=c.getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+  (function anim(){ff++;rsz();g2.children.forEach(m=>{m.position.y+=Math.sin(ff*m.userData.sp+m.userData.ph)*.005;});oct.rotation.y+=.004;oct.rotation.x+=.002;R.render(sc,cam);requestAnimationFrame(anim);})();
+})();
+
+/* ── SERVICES DNA CANVAS ────────────────────────────── */
+(function(){
+  const c=document.getElementById('svc');
+  if(!c)return;
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,.1,100);
+  cam.position.z=18;
+  function makeHelix(offset,color){
+    const n=220,p=new Float32Array(n*3);
+    for(let i=0;i<n;i++){const t=(i/n)*Math.PI*6-Math.PI*3;p[i*3]=Math.cos(t+offset)*5;p[i*3+1]=t*1.2;p[i*3+2]=Math.sin(t+offset)*5;}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+    return new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.28}));
+  }
+  const h1=makeHelix(0,0x0ea5e9), h2=makeHelix(Math.PI,0x0d9488);
+  sc.add(h1); sc.add(h2);
+  // Cross bars
+  for(let i=0;i<18;i++){
+    const t=((i/18)*Math.PI*6-Math.PI*3);
+    const x1=Math.cos(t)*5,z1=Math.sin(t)*5,y=t*1.2;
+    const x2=Math.cos(t+Math.PI)*5,z2=Math.sin(t+Math.PI)*5;
+    const bg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1,y,z1),new THREE.Vector3(x2,y,z2)]);
+    sc.add(new THREE.Line(bg,new THREE.LineBasicMaterial({color:0x6366f1,transparent:true,opacity:.15})));
+  }
+  let fr=0;
+  function rsz(){const b=c.getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+  (function anim(){fr++;rsz();h1.rotation.y+=.006;h2.rotation.y+=.006;cam.position.y=Math.sin(fr*.004)*2;cam.lookAt(sc.position);R.render(sc,cam);requestAnimationFrame(anim);})();
+})();
+
+/* ── CURSOR ─────────────────────────────────────────── */
+const cur=document.getElementById('cur'),cd=document.getElementById('cur-dot');
+let mx2=0,my2=0,cx2=0,cy2=0;
+document.addEventListener('mousemove',e=>{mx2=e.clientX;my2=e.clientY;cd.style.left=mx2+'px';cd.style.top=my2+'px';});
+(function ac(){cx2+=(mx2-cx2)*.1;cy2+=(my2-cy2)*.1;cur.style.left=cx2+'px';cur.style.top=cy2+'px';requestAnimationFrame(ac);})();
+document.querySelectorAll('a,button,.tc,.wc2,input,select,textarea').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('hov'));el.addEventListener('mouseleave',()=>cur.classList.remove('hov'));});
+
+/* ── SCROLL PROGRESS ────────────────────────────────── */
+window.addEventListener('scroll',()=>{const p=window.scrollY/(document.documentElement.scrollHeight-window.innerHeight);document.getElementById('spb').style.width=(p*100)+'%';},{passive:true});
+
+/* ── NAVBAR ─────────────────────────────────────────── */
+window.addEventListener('scroll',()=>{document.getElementById('nb').classList.toggle('sc',window.scrollY>60);},{passive:true});
+
+/* ── DARK MODE ──────────────────────────────────────── */
+let isDark=localStorage.getItem('ld')==='true';
+function applyTheme(){document.documentElement.classList.toggle('dark',isDark);document.getElementById('ti').textContent=isDark?'🌙':'☀️';}
+applyTheme();
+function toggleDark(){isDark=!isDark;localStorage.setItem('ld',isDark);applyTheme();}
+
+/* ── MOBILE MENU ────────────────────────────────────── */
+let mo=false;
+function toggleMM(){mo=!mo;document.getElementById('mm').classList.toggle('op',mo);document.getElementById('mb1').style.transform=mo?'rotate(45deg) translate(5px,5px)':'';document.getElementById('mb2').style.opacity=mo?'0':'1';document.getElementById('mb3').style.transform=mo?'rotate(-45deg) translate(3px,-4px)':'';}
+function closeMM(){mo=false;document.getElementById('mm').classList.remove('op');document.getElementById('mb1').style.transform='';document.getElementById('mb2').style.opacity='1';document.getElementById('mb3').style.transform='';}
+
+/* ── 3D TILT CARDS ──────────────────────────────────── */
+document.querySelectorAll('.tc').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`perspective(800px) rotateX(${y*-18}deg) rotateY(${x*18}deg) scale(1.03)`;
+    const sh=card.querySelector('.tsh');
+    if(sh)sh.style.background=`radial-gradient(circle at ${(x+.5)*100}% ${(y+.5)*100}%,rgba(255,255,255,.2),transparent 60%)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='perspective(800px) rotateX(0) rotateY(0) scale(1)';const sh=card.querySelector('.tsh');if(sh)sh.style.background='';});
+});
+
+/* About tilt */
+const at=document.getElementById('at'),ai=document.getElementById('ai');
+if(at&&ai){at.addEventListener('mousemove',e=>{const r=at.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ai.style.transform=`rotateX(${y*-14}deg) rotateY(${x*14}deg)`;});at.addEventListener('mouseleave',()=>{ai.style.transform='';});}
+
+/* ── HERO CARD MOUSE REACTIVE ───────────────────────── */
+const h3s=document.getElementById('h3s'),h3w=document.getElementById('h3w');
+if(h3s&&h3w){h3s.addEventListener('mousemove',e=>{const r=h3s.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;h3w.style.animation='none';h3w.style.transform=`rotateY(${x*24}deg) rotateX(${y*-18}deg) translateY(${y*-8}px)`;});h3s.addEventListener('mouseleave',()=>{h3w.style.animation='';h3w.style.transform='';});}
+
+/* ── INTERSECTION OBSERVER ──────────────────────────── */
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');e.target.querySelectorAll('.sf').forEach(b=>b.style.width=b.dataset.width+'%');}});},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv,.rl,.rr').forEach(el=>obs.observe(el));
+const bObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.sf').forEach(b=>b.style.width=b.dataset.width+'%');});},{threshold:.3});
+document.querySelectorAll('.gc').forEach(c=>bObs.observe(c));
+
+/* ── COUNTERS ────────────────────────────────────────── */
+function animC(el,target,sfx,dur=2200){let s=0,step=target/(dur/16);const t=()=>{s=Math.min(s+step,target);el.textContent=Math.floor(s).toLocaleString()+sfx;if(s<target)requestAnimationFrame(t);};requestAnimationFrame(t);}
+const cObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.cv').forEach(el=>animC(el,+el.dataset.target,el.dataset.suffix||''));cObs.unobserve(e.target);}});},{threshold:.3});
+const cs2=document.getElementById('cnt-sec');if(cs2)cObs.observe(cs2);
+
+/* ── TESTIMONIAL SLIDER ─────────────────────────────── */
+let cs3=0;
+const trk=document.getElementById('tt'),dts=document.getElementById('tdots');
+function goS(n){cs3=(n+2)%2;trk.style.transform=`translateX(-${cs3*100}%)`;dts.querySelectorAll('div').forEach((d,i)=>{d.style.background=i===cs3?'#38bdf8':'rgba(14,165,233,.25)';d.style.transform=i===cs3?'scaleX(2)':'scale(1)';});}
+function nSlide(){goS(cs3+1);}function pSlide(){goS(cs3-1);}
+setInterval(nSlide,5500);
+
+/* ── PARALLAX BLOBS ─────────────────────────────────── */
+window.addEventListener('scroll',()=>{const sy=window.scrollY;document.querySelectorAll('.b1').forEach(b=>b.style.transform=`translate(0,${sy*.11}px)`);document.querySelectorAll('.b2').forEach(b=>b.style.transform=`translate(0,${-sy*.07}px)`);},{passive:true});
+
+/* ── RIPPLE ──────────────────────────────────────────── */
+document.querySelectorAll('.rb').forEach(btn=>{btn.addEventListener('click',e=>{const r=btn.getBoundingClientRect(),rp=document.createElement('span');rp.className='rp';const sz=Math.max(r.width,r.height)*2;rp.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px`;btn.appendChild(rp);setTimeout(()=>rp.remove(),700);});});
+
+/* ── FORM SUBMIT ─────────────────────────────────────── */
+function submitForm(e){e.preventDefault();const sb=document.getElementById('sb'),bt=document.getElementById('bt'),ba=document.getElementById('ba');bt.textContent='Sending...';ba.style.display='none';sb.classList.add('bld');sb.disabled=true;setTimeout(()=>{document.getElementById('af').classList.add('hidden');document.getElementById('fs').classList.remove('hidden');},2400);}
+
+/* ── SMOOTH SCROLL ───────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const h=a.getAttribute('href');if(h==='#')return;e.preventDefault();document.querySelector(h)?.scrollIntoView({behavior:'smooth',block:'start'});});});
+
+/* ── GSAP ENHANCEMENTS ───────────────────────────────── */
+if(typeof gsap!=='undefined'&&typeof ScrollTrigger!=='undefined'){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.fromTo('#hero h1',{y:70,opacity:0},{y:0,opacity:1,duration:1.1,delay:2.1,ease:'power3.out'});
+  gsap.utils.toArray('.tc').forEach((card,i)=>{gsap.fromTo(card,{y:60,opacity:0,scale:.93},{y:0,opacity:1,scale:1,duration:.8,delay:i*.09,ease:'back.out(1.6)',scrollTrigger:{trigger:card,start:'top 88%',toggleActions:'play none none reverse'}});});
+  gsap.utils.toArray('.wc2').forEach((card,i)=>{gsap.fromTo(card,{y:50,opacity:0},{y:0,opacity:1,duration:.7,delay:i*.08,ease:'power2.out',scrollTrigger:{trigger:card,start:'top 88%'}});});
+  ScrollTrigger.create({trigger:'#cnt-sec',start:'top 75%',onEnter:()=>gsap.fromTo('.gc',{scale:.85,opacity:0},{scale:1,opacity:1,stagger:.12,duration:.7,ease:'back.out(2)'})});
+}
+
+/* ═══════════════════════════════════════════════
+   3D UPGRADE PACK
+═══════════════════════════════════════════════ */
+
+/* ── 1. HERO 3D BG: Morphing Icosahedron + Ribbon Grid ── */
+(function(){
+  const c=document.getElementById('hero-3d-bg');
+  if(!c)return;
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(55,1,.1,500);
+  cam.position.set(0,0,40);
+
+  // Main morphing icosahedron
+  const icoGeo=new THREE.IcosahedronGeometry(9,4);
+  const origPos=icoGeo.attributes.position.clone();
+  const icoMat=new THREE.MeshPhongMaterial({
+    color:0x0ea5e9, emissive:0x021520, specular:0x38bdf8,
+    shininess:80, wireframe:false, transparent:true, opacity:.12,
+    side:THREE.DoubleSide
+  });
+  const ico=new THREE.Mesh(icoGeo,icoMat); sc.add(ico);
+
+  // Wireframe overlay on ico
+  const icoWire=new THREE.Mesh(
+    new THREE.IcosahedronGeometry(9,2),
+    new THREE.MeshBasicMaterial({color:0x0ea5e9,wireframe:true,transparent:true,opacity:.07})
+  );
+  sc.add(icoWire);
+
+  // Second smaller offset sphere
+  const sph2=new THREE.Mesh(
+    new THREE.IcosahedronGeometry(5,2),
+    new THREE.MeshBasicMaterial({color:0x0d9488,wireframe:true,transparent:true,opacity:.05})
+  );
+  sph2.position.set(18,-5,-10); sc.add(sph2);
+
+  const sph3=new THREE.Mesh(
+    new THREE.IcosahedronGeometry(3.5,1),
+    new THREE.MeshBasicMaterial({color:0x6366f1,wireframe:true,transparent:true,opacity:.06})
+  );
+  sph3.position.set(-20,8,-8); sc.add(sph3);
+
+  // Soft light
+  const al=new THREE.AmbientLight(0xffffff,.5); sc.add(al);
+  const dl=new THREE.DirectionalLight(0x38bdf8,.8); dl.position.set(10,10,15); sc.add(dl);
+  const dl2=new THREE.DirectionalLight(0x0d9488,.5); dl2.position.set(-10,-5,8); sc.add(dl2);
+
+  // Floating ring
+  const ringG=new THREE.TorusGeometry(14,.06,8,120);
+  const ringM=new THREE.MeshBasicMaterial({color:0x0ea5e9,transparent:true,opacity:.08});
+  const ring=new THREE.Mesh(ringG,ringM); ring.rotation.x=.5; sc.add(ring);
+
+  const ring2=new THREE.Mesh(
+    new THREE.TorusGeometry(20,.04,8,150),
+    new THREE.MeshBasicMaterial({color:0x6366f1,transparent:true,opacity:.05})
+  );
+  ring2.rotation.x=-.7; ring2.rotation.z=.3; sc.add(ring2);
+
+  // Mouse
+  let mx=0,my=0;
+  document.addEventListener('mousemove',e=>{mx=(e.clientX/window.innerWidth-.5);my=(e.clientY/window.innerHeight-.5);});
+
+  function rsz(){const b=c.getBoundingClientRect();if(!b.width)return;R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+
+  let f=0;
+  const isDark=()=>document.documentElement.classList.contains('dark');
+  (function anim(){
+    f++;
+    rsz();
+    // Morph vertex positions
+    const pos=icoGeo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const ox=origPos.getX(i),oy=origPos.getY(i),oz=origPos.getZ(i);
+      const n=Math.sin(f*.018+ox*.4)*Math.cos(f*.012+oy*.35)*0.9;
+      pos.setXYZ(i,ox+n*ox*.08,oy+n*oy*.08,oz+n*oz*.08);
+    }
+    pos.needsUpdate=true;
+    icoGeo.computeVertexNormals();
+
+    ico.rotation.y+=.003; ico.rotation.x+=.002;
+    icoWire.rotation.y-=.004; icoWire.rotation.z+=.001;
+    sph2.rotation.y+=.005; sph2.rotation.x+=.003;
+    sph3.rotation.y-=.004; sph3.rotation.z+=.002;
+    ring.rotation.z+=.003;
+    ring2.rotation.y+=.002;
+
+    // Camera follows mouse gently
+    cam.position.x+=(mx*8-cam.position.x)*.04;
+    cam.position.y+=(-my*6-cam.position.y)*.04;
+    cam.lookAt(sc.position);
+
+    // Dark mode opacity
+    const op=isDark()?.15:.1;
+    icoMat.opacity=op; icoWire.material.opacity=isDark()?.05:.07;
+
+    R.render(sc,cam);
+    requestAnimationFrame(anim);
+  })();
+})();
+
+/* ── 2. PERSPECTIVE GRID FLOOR ── */
+(function(){
+  const c=document.getElementById('grid-canvas');
+  if(!c)return;
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(65,1,.1,200);
+  cam.position.set(0,5,18); cam.lookAt(0,-2,0);
+
+  // Grid of lines receding into perspective
+  const gridGroup=new THREE.Group();
+  const lMat=new THREE.LineBasicMaterial({color:0x0ea5e9,transparent:true,opacity:.5});
+  const lMat2=new THREE.LineBasicMaterial({color:0x0d9488,transparent:true,opacity:.3});
+  // Horizontal lines
+  for(let i=-12;i<=12;i++){
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-16,-3,i*2.5),new THREE.Vector3(16,-3,i*2.5)]);
+    gridGroup.add(new THREE.Line(g,Math.abs(i)%3===0?lMat:lMat2));
+  }
+  // Vertical lines (depth)
+  for(let i=-8;i<=8;i++){
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i*2,-3,-30),new THREE.Vector3(i*2,-3,30)]);
+    gridGroup.add(new THREE.Line(g,lMat2));
+  }
+  sc.add(gridGroup);
+
+  let f2=0;
+  function rsz(){const b=c.getBoundingClientRect();if(!b.width)return;R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+  (function anim(){
+    f2++;
+    rsz();
+    gridGroup.position.z=(f2*.04)%5; // slow forward scroll effect
+    R.render(sc,cam);
+    requestAnimationFrame(anim);
+  })();
+})();
+
+/* ── 3. ABOUT SECTION — 3D Floating Torus Knots ── */
+(function(){
+  const c=document.getElementById('about-3d-canvas');
+  if(!c)return;
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,.1,100);
+  cam.position.z=22;
+
+  // Torus knot
+  const tkG=new THREE.TorusKnotGeometry(4,1.2,120,16);
+  const tkM=new THREE.MeshPhongMaterial({color:0x0ea5e9,emissive:0x021520,specular:0x7dd3fc,shininess:100,wireframe:true,transparent:true,opacity:.12});
+  const tk=new THREE.Mesh(tkG,tkM); tk.position.set(12,0,-5); sc.add(tk);
+
+  // Small torus knot
+  const tk2=new THREE.Mesh(
+    new THREE.TorusKnotGeometry(2.5,.8,80,12),
+    new THREE.MeshBasicMaterial({color:0x0d9488,wireframe:true,transparent:true,opacity:.09})
+  );
+  tk2.position.set(-14,4,-8); sc.add(tk2);
+
+  // Dodecahedron
+  const dod=new THREE.Mesh(
+    new THREE.DodecahedronGeometry(3,0),
+    new THREE.MeshBasicMaterial({color:0x6366f1,wireframe:true,transparent:true,opacity:.08})
+  );
+  dod.position.set(0,-8,-4); sc.add(dod);
+
+  sc.add(new THREE.AmbientLight(0xffffff,.4));
+  const dl=new THREE.DirectionalLight(0x38bdf8,.8); dl.position.set(5,8,10); sc.add(dl);
+
+  function rsz(){const b=c.getBoundingClientRect();if(!b.width)return;R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+  let fa=0;
+  (function anim(){fa++;rsz();tk.rotation.y+=.006;tk.rotation.x+=.004;tk2.rotation.y-=.008;tk2.rotation.z+=.003;dod.rotation.y+=.01;dod.rotation.x+=.005;cam.position.y=Math.sin(fa*.006)*2;cam.lookAt(sc.position);R.render(sc,cam);requestAnimationFrame(anim);})();
+})();
+
+/* ── 4. APPOINTMENT SECTION — 3D Constellation ── */
+(function(){
+  const c=document.getElementById('appt-3d-canvas');
+  if(!c)return;
+  const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(55,1,.1,150);
+  cam.position.z=25;
+
+  // Star-like constellation points
+  const N=60;
+  const nodes=[];
+  for(let i=0;i<N;i++){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.1,6,6),new THREE.MeshBasicMaterial({color:i%3===0?0x0ea5e9:i%3===1?0x0d9488:0x6366f1,transparent:true,opacity:Math.random()*.5+.25}));
+    m.position.set((Math.random()-.5)*40,(Math.random()-.5)*30,(Math.random()-.5)*20);
+    m.userData={phase:Math.random()*Math.PI*2,spd:Math.random()*.008+.003};
+    nodes.push(m); sc.add(m);
+  }
+  // Connect nearby with lines
+  for(let i=0;i<N;i++){
+    for(let j=i+1;j<N;j++){
+      const d=nodes[i].position.distanceTo(nodes[j].position);
+      if(d<10){
+        const bg=new THREE.BufferGeometry().setFromPoints([nodes[i].position.clone(),nodes[j].position.clone()]);
+        sc.add(new THREE.Line(bg,new THREE.LineBasicMaterial({color:0x0ea5e9,transparent:true,opacity:.06})));
+      }
+    }
+  }
+
+  function rsz(){const b=c.getBoundingClientRect();if(!b.width)return;R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();}
+  let fc=0;
+  (function anim(){fc++;rsz();nodes.forEach(n=>{n.position.y+=Math.sin(fc*n.userData.spd+n.userData.phase)*.01;});sc.rotation.y+=.0012;R.render(sc,cam);requestAnimationFrame(anim);})();
+})();
+
+/* ── 5. MOUSE PARTICLE TRAIL ── */
+(function(){
+  const c=document.getElementById('particle-trail-canvas');
+  if(!c)return;
+  c.style.cssText='position:fixed;inset:0;z-index:9994;pointer-events:none;width:100%;height:100%';
+  const ctx=c.getContext('2d');
+  const particles=[];
+  let mx3=window.innerWidth/2,my3=window.innerHeight/2;
+
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();
+  window.addEventListener('resize',resize);
+
+  document.addEventListener('mousemove',e=>{mx3=e.clientX;my3=e.clientY;
+    for(let i=0;i<2;i++){
+      const angle=Math.random()*Math.PI*2;
+      const speed=Math.random()*.8+.3;
+      particles.push({
+        x:mx3,y:my3,
+        vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1,
+        life:1,size:Math.random()*4+2,
+        color:`hsla(${190+Math.random()*40},80%,65%,`
+      });
+    }
+  });
+
+  (function anim(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.04; p.life-=.025; p.size*=.97;
+      if(p.life<=0||p.size<.5){particles.splice(i,1);continue;}
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=p.color+p.life+')';
+      ctx.fill();
+    }
+    requestAnimationFrame(anim);
+  })();
+})();
+
+/* ── 6. SCROLL-ACTIVATED 3D TILT on Section Headings ── */
+(function(){
+  document.querySelectorAll('h2').forEach(h=>{
+    h.style.transition='text-shadow .3s';
+    h.addEventListener('mousemove',e=>{
+      const r=h.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5;
+      const y=(e.clientY-r.top)/r.height-.5;
+      h.style.textShadow=`${x*12}px ${y*8}px 20px rgba(14,165,233,.2),${x*6}px ${y*4}px 8px rgba(13,148,136,.15)`;
+    });
+    h.addEventListener('mouseleave',()=>{h.style.textShadow='';});
+  });
+})();
+
+/* ── 7. 3D COUNTER CARD PERSPECTIVE ANIMATION ── */
+(function(){
+  document.querySelectorAll('#cnt-sec .gc').forEach((card,i)=>{
+    card.style.transition='transform .5s cubic-bezier(.34,1.4,.64,1),box-shadow .5s';
+    card.addEventListener('mouseenter',()=>{
+      const angles=[[-8,4],[-6,-4],[6,-4],[8,4]];
+      const [rx,ry]=angles[i]||[0,0];
+      card.style.transform=`perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-10px) scale(1.04)`;
+      card.style.boxShadow='0 30px 70px rgba(14,165,233,.22)';
+    });
+    card.addEventListener('mouseleave',()=>{card.style.transform='';card.style.boxShadow='';});
+  });
+})();
+</script>
+</body>
+</html>
